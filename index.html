@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContactBST — Contact Management System</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 2rem 1.25rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge.tls {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #bbf7d0;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 0.9rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="search"] {
+      width: 100%;
+      padding: 0.62rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface-alt);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.62rem 1rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #eef2f7;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+      padding: 0.38rem 0.72rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar input[type="search"] {
+      flex: 1 1 220px;
+    }
+
+    .status {
+      display: none;
+      padding: 0.72rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      border: 1px solid transparent;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.success {
+      background: var(--success-soft);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .status.error {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .status.info {
+      background: var(--primary-soft);
+      color: #1e40af;
+      border-color: #bfdbfe;
+    }
+
+    .exact-match-box {
+      display: none;
+      margin-bottom: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+    }
+
+    .exact-match-box.show {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .exact-match-box .label-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.72rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.78rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .contact-name {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 600;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    td a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .actions-col {
+      text-align: right;
+      width: 1%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>ContactBST</h1>
+        <p>Alphabetically sorted Binary Search Tree directory with binary persistence</p>
+      </div>
+      <div class="header-meta">
+        <span class="badge tls">HTTPS &bull; OpenSSL</span>
+        <span class="badge" id="countBadge">0 contacts</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="addHeading">
+        <h2 id="addHeading">Add Contact</h2>
+        <form id="addForm">
+          <div class="form-group">
+            <label for="nameInput">Full Name *</label>
+            <input type="text" id="nameInput" name="name" maxlength="127" required placeholder="e.g. Ada Lovelace" />
+          </div>
+          <div class="form-group">
+            <label for="phoneInput">Phone</label>
+            <input type="tel" id="phoneInput" name="phone" maxlength="63" placeholder="e.g. +1 555-0142" />
+          </div>
+          <div class="form-group">
+            <label for="emailInput">Email</label>
+            <input type="email" id="emailInput" name="email" maxlength="127" placeholder="e.g. ada@example.com" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="addBtn">Add to BST</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="directoryHeading">
+        <h2 id="directoryHeading">Contacts (Inorder Sorted A&ndash;Z)</h2>
+
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="Filter list or enter exact name for BST search..." aria-label="Search contacts" />
+          <button type="button" class="btn btn-secondary" id="exactSearchBtn">Exact BST Search</button>
+          <button type="button" class="btn btn-secondary" id="clearSearchBtn">Reset</button>
+        </div>
+
+        <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+
+        <div id="exactMatchBox" class="exact-match-box">
+          <div>
+            <div class="label-tag">Exact BST Match</div>
+            <div id="exactMatchDetails"></div>
+          </div>
+          <button type="button" class="btn btn-danger" id="exactDeleteBtn">Delete</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th class="actions-col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="contactsBody">
+              <tr>
+                <td colspan="4" class="empty-state">Loading contacts...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const addForm = document.getElementById("addForm");
+    const nameInput = document.getElementById("nameInput");
+    const phoneInput = document.getElementById("phoneInput");
+    const emailInput = document.getElementById("emailInput");
+    const searchInput = document.getElementById("searchInput");
+    const exactSearchBtn = document.getElementById("exactSearchBtn");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const contactsBody = document.getElementById("contactsBody");
+    const countBadge = document.getElementById("countBadge");
+    const statusBox = document.getElementById("statusBox");
+    const exactMatchBox = document.getElementById("exactMatchBox");
+    const exactMatchDetails = document.getElementById("exactMatchDetails");
+    const exactDeleteBtn = document.getElementById("exactDeleteBtn");
+
+    let exactMatchedName = "";
+    let filterTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return "?";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function showStatus(message, type = "info") {
+      statusBox.textContent = message;
+      statusBox.className = `status show ${type}`;
+    }
+
+    function clearStatus() {
+      statusBox.className = "status";
+      statusBox.textContent = "";
+    }
+
+    function hideExactMatch() {
+      exactMatchedName = "";
+      exactMatchBox.classList.remove("show");
+      exactMatchDetails.innerHTML = "";
+    }
+
+    async function loadContacts(query = "") {
+      try {
+        const url = query
+          ? `/api/contacts?q=${encodeURIComponent(query)}`
+          : "/api/contacts";
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to load contacts");
+        }
+        renderContacts(data.contacts || [], data.total ?? 0);
+      } catch (err) {
+        showStatus(err.message, "error");
+      }
+    }
+
+    function renderContacts(contacts, total) {
+      countBadge.textContent = `${total} ${total === 1 ? "contact" : "contacts"}`;
+
+      if (contacts.length === 0) {
+        const msg = searchInput.value.trim()
+          ? "No contacts match your filter."
+          : "No contacts yet. Add your first contact on the left.";
+        contactsBody.innerHTML = `<tr><td colspan="4" class="empty-state">${escapeHtml(msg)}</td></tr>`;
+        return;
+      }
+
+      contactsBody.innerHTML = contacts
+        .map((c) => {
+          const safeName = escapeHtml(c.name);
+          const safePhone = escapeHtml(c.phone);
+          const safeEmail = escapeHtml(c.email);
+          const phoneCell = c.phone
+            ? `<a href="tel:${safePhone}">${safePhone}</a>`
+            : `<span class="muted">&mdash;</span>`;
+          const emailCell = c.email
+            ? `<a href="mailto:${safeEmail}">${safeEmail}</a>`
+            : `<span class="muted">&mdash;</span>`;
+          return `
+            <tr>
+              <td>
+                <div class="contact-name">
+                  <span class="avatar">${escapeHtml(getInitials(c.name))}</span>
+                  <span>${safeName}</span>
+                </div>
+              </td>
+              <td>${phoneCell}</td>
+              <td>${emailCell}</td>
+              <td class="actions-col">
+                <button type="button" class="btn btn-danger delete-btn" data-name="${safeName}">Delete</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    async function deleteContact(name) {
+      try {
+        const res = await fetch(`/api/contacts?name=${encodeURIComponent(name)}`, {
+          method: "DELETE",
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to delete contact");
+        }
+        if (exactMatchedName.toLowerCase() === name.toLowerCase()) {
+          hideExactMatch();
+        }
+        showStatus(`Deleted "${name}" from BST.`, "success");
+        await loadContacts(searchInput.value.trim());
+      } catch (err) {
+        showStatus(err.message, "error");
+      }
+    }
+
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearStatus();
+
+      const payload = {
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        email: emailInput.value.trim(),
+      };
+
+      if (!payload.name) {
+        showStatus("Contact name is required.", "error");
+        nameInput.focus();
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/contacts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to add contact");
+        }
+        addForm.reset();
+        nameInput.focus();
+        hideExactMatch();
+        showStatus(`Added "${data.contact.name}" to BST.`, "success");
+        await loadContacts(searchInput.value.trim());
+      } catch (err) {
+        showStatus(err.message, "error");
+      }
+    });
+
+    contactsBody.addEventListener("click", (e) => {
+      const btn = e.target.closest(".delete-btn");
+      if (!btn) return;
+      const name = btn.getAttribute("data-name");
+      if (name) {
+        deleteContact(name);
+      }
+    });
+
+    exactDeleteBtn.addEventListener("click", () => {
+      if (exactMatchedName) {
+        deleteContact(exactMatchedName);
+      }
+    });
+
+    searchInput.addEventListener("input", () => {
+      hideExactMatch();
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(() => {
+        loadContacts(searchInput.value.trim());
+      }, 150);
+    });
+
+    exactSearchBtn.addEventListener("click", async () => {
+      const name = searchInput.value.trim();
+      if (!name) {
+        showStatus("Enter a contact name to run an exact BST search.", "error");
+        searchInput.focus();
+        return;
+      }
+
+      clearStatus();
+      try {
+        const res = await fetch(`/api/contacts/search?name=${encodeURIComponent(name)}`);
+        const data = await res.json();
+        if (!res.ok || !data.found) {
+          hideExactMatch();
+          showStatus(data.error || `No exact match found for "${name}".`, "error");
+          return;
+        }
+        const c = data.contact;
+        exactMatchedName = c.name;
+        exactMatchDetails.innerHTML = `
+          <strong>${escapeHtml(c.name)}</strong>
+          ${c.phone ? ` &bull; ${escapeHtml(c.phone)}` : ""}
+          ${c.email ? ` &bull; ${escapeHtml(c.email)}` : ""}
+        `;
+        exactMatchBox.classList.add("show");
+        showStatus(`Exact BST match found for "${c.name}".`, "info");
+      } catch (err) {
+        showStatus(err.message, "error");
+      }
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      hideExactMatch();
+      clearStatus();
+      loadContacts("");
+    });
+
+    loadContacts();
+  </script>
+</body>
+</html>
